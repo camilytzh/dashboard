@@ -1,4 +1,5 @@
 import { Grid } from '@mui/material';
+import { useState } from 'react';
 import './App.css'
 import HeaderUI from './components/HeaderUI';
 import AlertUI from './components/AlertUI';
@@ -9,7 +10,8 @@ import TableUI from './components/TableUI';
 import ChartUI from './components/ChartUI';
 
 function App() {
-  const dataFetcherOutput = useFetchData();
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const dataFetcherOutput = useFetchData(selectedOption);
   
   return (
     <Grid container spacing={5} sx={{ justifyContent: "left", alignItems: "center" }}>
@@ -21,7 +23,9 @@ function App() {
       <Grid size={{ xs: 12, md: 12 }} container sx={{ justifyContent: "right", alignItems: "center" }} ><AlertUI description="No se preveen lluvias" /></Grid>
 
       {/* Selector */}
-      <Grid sx={{ display: { xs: "none", md: "block" } }} size={{ xs: 12, md: 3 }}><SelectorUI /></Grid>
+      <Grid sx={{ display: { xs: "none", md: "block" } }} size={{ xs: 12, md: 3 }}>
+        <SelectorUI onOptionSelect={setSelectedOption} />
+      </Grid>
 
       {/* Indicadores */}
       <Grid container size={{ xs: 12, md: 9 }} >
