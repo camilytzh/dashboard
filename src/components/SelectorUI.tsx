@@ -6,7 +6,7 @@ import Select, { type SelectChangeEvent } from '@mui/material/Select';
 import Typography from '@mui/material/Typography';
 
 interface SelectorProps {
-  onOptionSelect: (option: string) => void;
+    onOptionSelect: (option: string) => void;
 }
 
 export default function Selector({ onOptionSelect }: SelectorProps) {
