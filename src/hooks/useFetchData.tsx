@@ -8,8 +8,16 @@ const CITY_COORDS: Record<string, { latitude: number; longitude: number }> = {
     cuenca: { latitude: -2.9001, longitude: -79.0046 },
 };
 
-export default function useFetchData(selectedOption: string | null): OpenMeteoResponse | undefined {
+interface UseFetchDataResult {
+    data: OpenMeteoResponse | undefined;
+    loading: boolean;
+    error: string | null;
+}
+
+export default function useFetchData(selectedOption: string | null): UseFetchDataResult {
     const [data, setData] = useState<OpenMeteoResponse>();
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const cityConfig = selectedOption != null ? CITY_COORDS[selectedOption] : CITY_COORDS['guayaquil'];
@@ -18,15 +26,32 @@ export default function useFetchData(selectedOption: string | null): OpenMeteoRe
         let isMounted = true;
 
         const fetchData = async () => {
+            setLoading(true);
+            setError(null);
             setData(undefined);
+
             try {
                 const response = await fetch(URL);
+
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
                 const json: OpenMeteoResponse = await response.json();
+
                 if (isMounted) {
                     setData(json);
                 }
-            } catch (error) {
-                console.error('Error obteniendo datos del clima:', error);
+            } catch (err) {
+                if (isMounted) {
+                    const message = err instanceof Error ? err.message : 'Error desconocido';
+                    setError(`Error obteniendo datos del clima: ${message}`);
+                    console.error('Error obteniendo datos del clima:', err);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
@@ -37,5 +62,5 @@ export default function useFetchData(selectedOption: string | null): OpenMeteoRe
         };
     }, [selectedOption]);
 
-    return data;
- }
+    return { data, loading, error };
+}

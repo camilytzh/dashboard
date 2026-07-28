@@ -1,4 +1,4 @@
-import { Grid } from '@mui/material';
+import { Grid, CircularProgress, Alert } from '@mui/material';
 import './App.css'
 import HeaderUI from './components/HeaderUI';
 import AlertUI from './components/AlertUI';
@@ -12,8 +12,8 @@ import { useState } from 'react';
 
 function App() {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const dataFetcherOutput = useFetchData(selectedOption);
-  
+  const { data, loading, error } = useFetchData(selectedOption);
+
   return (
     <Grid container spacing={5} sx={{ justifyContent: "left", alignItems: "center" }}>
 
@@ -29,48 +29,56 @@ function App() {
       {/* Indicadores */}
       <Grid container size={{ xs: 12, md: 9 }} >
 
-        <Grid size={{ xs: 12, md: 3 }}>
-          {dataFetcherOutput &&
-            (<IndicatorUI
-              title='Temperatura (2m)'
-              description={`${dataFetcherOutput.current.temperature_2m} ${dataFetcherOutput.current_units.temperature_2m}`} />)
-          }
-        </Grid>
-          
-        <Grid size={{ xs: 12, md: 3 }}>
-          {dataFetcherOutput &&
-            (<IndicatorUI
-              title='Temperatura Aparente'
-              description={`${dataFetcherOutput.current.apparent_temperature} ${dataFetcherOutput.current_units.apparent_temperature}`} />)
-          }
-        </Grid>
+        {error && (
+          <Grid size={{ xs: 12, md: 12 }}>
+            <Alert severity="error">{error}</Alert>
+          </Grid>
+        )}
 
-        <Grid size={{ xs: 12, md: 3 }}>
-          {dataFetcherOutput &&
-            (<IndicatorUI
-              title='Velocidad del viento'
-              description={`${dataFetcherOutput.current.wind_speed_10m} ${dataFetcherOutput.current_units.wind_speed_10m}`} />)
-          }
-        </Grid>
+        {loading && !error && (
+          <Grid size={{ xs: 12, md: 12 }} container sx={{ justifyContent: "center" }}>
+            <CircularProgress />
+          </Grid>
+        )}
 
-        <Grid size={{ xs: 12, md: 3 }}>
-          {dataFetcherOutput &&
-            (<IndicatorUI
-              title='Humedad relativa'
-              description={`${dataFetcherOutput.current.relative_humidity_2m} ${dataFetcherOutput.current_units.relative_humidity_2m}`} />)
-          }
-        </Grid>
+        {!loading && !error && data && (
+          <>
+            <Grid size={{ xs: 12, md: 3 }}>
+              <IndicatorUI
+                title='Temperatura (2m)'
+                description={`${data.current.temperature_2m} ${data.current_units.temperature_2m}`} />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <IndicatorUI
+                title='Temperatura Aparente'
+                description={`${data.current.apparent_temperature} ${data.current_units.apparent_temperature}`} />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <IndicatorUI
+                title='Velocidad del viento'
+                description={`${data.current.wind_speed_10m} ${data.current_units.wind_speed_10m}`} />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <IndicatorUI
+                title='Humedad relativa'
+                description={`${data.current.relative_humidity_2m} ${data.current_units.relative_humidity_2m}`} />
+            </Grid>
+          </>
+        )}
 
       </Grid>
       
       {/* Gráfico */}
       <Grid size={{ xs: 6, md: 6 }} sx={{ display: { xs: "none", md: "block" } }}>
-        <ChartUI data={dataFetcherOutput} />
+        <ChartUI data={data} />
       </Grid>
 
       {/* Tabla */}
       <Grid size={{ xs: 6, md: 6 }} sx={{ display: { xs: "none", md: "block" } }}>
-        <TableUI data={dataFetcherOutput} />
+        <TableUI data={data} />
       </Grid>
       
       {/* Información adicional */}
